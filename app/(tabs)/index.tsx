@@ -1,4 +1,3 @@
-import ProfilePage from '../../components/ProfilePage';
 import { db } from '@/config/firebase';
 import { quizCategories } from '@/constants/quizCategories';
 import { Colors, Theme } from '@/constants/theme';
@@ -9,15 +8,16 @@ import { router } from 'expo-router';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Animated,
-  Pressable,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View
+    Animated,
+    Pressable,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View
 } from 'react-native';
+import ProfilePage from '../../components/ProfilePage';
 
 export default function HomeScreen() {
   const { user, loading } = useAuth();

@@ -1,7 +1,7 @@
-import React, { useRef } from 'react';
-import { TouchableOpacity, Text, StyleSheet, Animated, Pressable, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import React, { useRef } from 'react';
+import { Animated, Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
 
 interface BackButtonProps {
   onPress: () => void;
