@@ -1,19 +1,20 @@
-import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  SafeAreaView,
-  Alert,
-} from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { db } from '@/config/firebase';
 import { Colors, Theme } from '@/constants/theme';
 import { useAuth } from '@/contexts/AuthContext';
-import { collection, query, where, orderBy, onSnapshot, QueryDocumentSnapshot, DocumentData } from 'firebase/firestore';
-import { db } from '@/config/firebase';
+import { useTheme } from '@/contexts/ThemeContext';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { collection, DocumentData, onSnapshot, orderBy, query, QueryDocumentSnapshot, where } from 'firebase/firestore';
+import React, { useEffect, useState } from 'react';
+import {
+    Alert,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
 
 interface QuizResult {
   id: string;
@@ -25,10 +26,14 @@ interface QuizResult {
 
 export default function DashboardScreen() {
   const { user, logout } = useAuth();
+  const { isDark } = useTheme();
   const [quizResults, setQuizResults] = useState<QuizResult[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const colors = isDark ? Colors.dark : Colors.light;
+
   useEffect(() => {
+    // Don't auto-redirect - let the START button control navigation
     if (!user) return;
 
     const q = query(
@@ -80,9 +85,9 @@ export default function DashboardScreen() {
 
   const getScoreColor = (score: number, total: number) => {
     const percentage = (score / total) * 100;
-    if (percentage >= 80) return '#10B981'; // Green
-    if (percentage >= 60) return '#F59E0B'; // Orange
-    return '#EF4444'; // Red
+    if (percentage >= 80) return '#10B981';
+    if (percentage >= 60) return '#F59E0B';
+    return '#EF4444';
   };
 
   const getSubjectIcon = (subject: string) => {
@@ -100,24 +105,29 @@ export default function DashboardScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <LinearGradient
-        colors={['#FFFFFF', '#F8F9FA']}
+        colors={isDark 
+          ? ['#1F2937', '#111827', '#0F172A'] 
+          : ['#FFFFFF', '#F8F9FA', '#F3F4F6']
+        }
         style={styles.gradient}
       >
         <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.headerLeft}>
-              <Text style={styles.headerTitle}>Dashboard</Text>
-              <Text style={styles.headerSubtitle}>Track your progress</Text>
+              <Text style={[styles.headerTitle, { color: colors.text }]}>Dashboard</Text>
+              <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>
+                Track your progress
+              </Text>
             </View>
             <TouchableOpacity
-              style={styles.logoutButton}
+              style={[styles.logoutButton, { borderColor: colors.border }]}
               onPress={handleLogout}
               activeOpacity={0.7}
             >
-              <Text style={styles.logoutText}>Logout</Text>
+              <Text style={[styles.logoutText, { color: colors.textSecondary }]}>Logout</Text>
             </TouchableOpacity>
           </View>
 
@@ -125,7 +135,10 @@ export default function DashboardScreen() {
           <View style={styles.statsContainer}>
             <View style={styles.statCard}>
               <LinearGradient
-                colors={[Colors.light.primary, Colors.light.secondary]}
+                colors={isDark 
+                  ? [Colors.dark.primary, Colors.dark.secondary] 
+                  : [Colors.light.primary, Colors.light.secondary]
+                }
                 style={styles.statGradient}
               >
                 <Text style={styles.statNumber}>{quizResults.length}</Text>
@@ -153,17 +166,21 @@ export default function DashboardScreen() {
 
           {/* Quiz History */}
           <View style={styles.historyContainer}>
-            <Text style={styles.historyTitle}>Quiz History</Text>
+            <Text style={[styles.historyTitle, { color: colors.text }]}>Quiz History</Text>
             
             {loading ? (
               <View style={styles.loadingContainer}>
-                <Text style={styles.loadingText}>Loading...</Text>
+                <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
+                  Loading...
+                </Text>
               </View>
             ) : quizResults.length === 0 ? (
               <View style={styles.emptyContainer}>
                 <Text style={styles.emptyIcon}>📊</Text>
-                <Text style={styles.emptyTitle}>No quizzes yet</Text>
-                <Text style={styles.emptySubtitle}>
+                <Text style={[styles.emptyTitle, { color: colors.text }]}>
+                  No quizzes yet
+                </Text>
+                <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
                   Take your first quiz to see your results here
                 </Text>
                 <TouchableOpacity
@@ -172,7 +189,10 @@ export default function DashboardScreen() {
                   activeOpacity={0.8}
                 >
                   <LinearGradient
-                    colors={[Colors.light.primary, Colors.light.secondary]}
+                    colors={isDark 
+                      ? [Colors.dark.primary, Colors.dark.secondary] 
+                      : [Colors.light.primary, Colors.light.secondary]
+                    }
                     style={styles.startQuizGradient}
                   >
                     <Text style={styles.startQuizText}>Start Quiz</Text>
@@ -182,17 +202,17 @@ export default function DashboardScreen() {
             ) : (
               <View style={styles.resultsList}>
                 {quizResults.map((result) => (
-                  <View key={result.id} style={styles.resultCard}>
+                  <View key={result.id} style={[styles.resultCard, { backgroundColor: colors.surface }]}>
                     <View style={styles.resultHeader}>
                       <View style={styles.subjectInfo}>
                         <Text style={styles.subjectIcon}>
                           {getSubjectIcon(result.subject)}
                         </Text>
                         <View style={styles.subjectDetails}>
-                          <Text style={styles.subjectName}>
+                          <Text style={[styles.subjectName, { color: colors.text }]}>
                             {result.subject.charAt(0).toUpperCase() + result.subject.slice(1)}
                           </Text>
-                          <Text style={styles.resultDate}>
+                          <Text style={[styles.resultDate, { color: colors.textSecondary }]}>
                             {result.date.toLocaleDateString()}
                           </Text>
                         </View>
@@ -206,13 +226,13 @@ export default function DashboardScreen() {
                         >
                           {result.score}/{result.totalQuestions}
                         </Text>
-                        <Text style={styles.percentageText}>
+                        <Text style={[styles.percentageText, { color: colors.textSecondary }]}>
                           {Math.round((result.score / result.totalQuestions) * 100)}%
                         </Text>
                       </View>
                     </View>
                     <View style={styles.progressBarContainer}>
-                      <View style={styles.progressBarBackground}>
+                      <View style={[styles.progressBarBackground, { backgroundColor: colors.border }]}>
                         <View 
                           style={[
                             styles.progressBarFill,
@@ -238,7 +258,6 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.light.background,
   },
   gradient: {
     flex: 1,
@@ -260,23 +279,19 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: Theme.fontSize.xl,
     fontWeight: 'bold',
-    color: Colors.light.text,
     marginBottom: 4,
   },
   headerSubtitle: {
     fontSize: Theme.fontSize.sm,
-    color: Colors.light.textSecondary,
   },
   logoutButton: {
     paddingHorizontal: Theme.spacing.md,
     paddingVertical: Theme.spacing.sm,
     borderWidth: 1,
-    borderColor: Colors.light.border,
     borderRadius: Theme.borderRadius.sm,
   },
   logoutText: {
     fontSize: Theme.fontSize.sm,
-    color: Colors.light.textSecondary,
     fontWeight: '500',
   },
   statsContainer: {
@@ -289,7 +304,7 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: Theme.borderRadius.lg,
     overflow: 'hidden',
-    shadowColor: Colors.light.shadow,
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
     shadowRadius: 8,
@@ -302,12 +317,12 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: Theme.fontSize.xxl,
     fontWeight: 'bold',
-    color: Colors.light.background,
+    color: '#FFFFFF',
     marginBottom: Theme.spacing.xs,
   },
   statLabel: {
     fontSize: Theme.fontSize.sm,
-    color: Colors.light.background,
+    color: '#FFFFFF',
     textAlign: 'center',
     opacity: 0.9,
   },
@@ -318,7 +333,6 @@ const styles = StyleSheet.create({
   historyTitle: {
     fontSize: Theme.fontSize.lg,
     fontWeight: '600',
-    color: Colors.light.text,
     marginBottom: Theme.spacing.md,
   },
   loadingContainer: {
@@ -327,7 +341,6 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: Theme.fontSize.md,
-    color: Colors.light.textSecondary,
   },
   emptyContainer: {
     alignItems: 'center',
@@ -340,12 +353,10 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: Theme.fontSize.lg,
     fontWeight: '600',
-    color: Colors.light.text,
     marginBottom: Theme.spacing.sm,
   },
   emptySubtitle: {
     fontSize: Theme.fontSize.md,
-    color: Colors.light.textSecondary,
     textAlign: 'center',
     marginBottom: Theme.spacing.xl,
     lineHeight: 22,
@@ -359,7 +370,7 @@ const styles = StyleSheet.create({
     paddingVertical: Theme.spacing.md,
   },
   startQuizText: {
-    color: Colors.light.background,
+    color: '#FFFFFF',
     fontSize: Theme.fontSize.md,
     fontWeight: '600',
   },
@@ -367,10 +378,9 @@ const styles = StyleSheet.create({
     gap: Theme.spacing.md,
   },
   resultCard: {
-    backgroundColor: Colors.light.background,
     borderRadius: Theme.borderRadius.md,
     padding: Theme.spacing.lg,
-    shadowColor: Colors.light.shadow,
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -397,12 +407,10 @@ const styles = StyleSheet.create({
   subjectName: {
     fontSize: Theme.fontSize.md,
     fontWeight: '600',
-    color: Colors.light.text,
     marginBottom: 2,
   },
   resultDate: {
     fontSize: Theme.fontSize.sm,
-    color: Colors.light.textSecondary,
   },
   scoreContainer: {
     alignItems: 'flex-end',
@@ -414,14 +422,12 @@ const styles = StyleSheet.create({
   },
   percentageText: {
     fontSize: Theme.fontSize.sm,
-    color: Colors.light.textSecondary,
   },
   progressBarContainer: {
     marginTop: Theme.spacing.sm,
   },
   progressBarBackground: {
     height: 6,
-    backgroundColor: Colors.light.surface,
     borderRadius: 3,
     overflow: 'hidden',
   },

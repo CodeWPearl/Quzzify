@@ -1,79 +1,26 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  TextInput,
   Alert,
+  Animated,
+  Dimensions,
+  Easing,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Dimensions,
-  Animated,
-  Easing,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import ConfettiCannon from 'react-native-confetti-cannon';
 import { Colors, Theme } from '../constants/theme';
 import { useAuth } from '../contexts/AuthContext';
-import { router } from 'expo-router';
+import BackButton from './BackButton';
 
 const { width, height } = Dimensions.get('window');
-
-// Animated Particle Component
-const AnimatedParticle = ({ index }: { index: number }) => {
-  const translateY = useRef(new Animated.Value(height + 50)).current;
-  const translateX = useRef(new Animated.Value(Math.random() * width)).current;
-  const opacity = useRef(new Animated.Value(0)).current;
-  const scale = useRef(new Animated.Value(0.5 + Math.random() * 0.5)).current;
-
-  useEffect(() => {
-    const animateParticle = () => {
-      // Reset position
-      translateY.setValue(height + 50);
-      translateX.setValue(Math.random() * width);
-      opacity.setValue(0);
-
-      // Start animation sequence
-      Animated.sequence([
-        Animated.timing(opacity, {
-          toValue: 0.6 + Math.random() * 0.4,
-          duration: 1000,
-          useNativeDriver: true,
-        }),
-        Animated.timing(translateY, {
-          toValue: -50,
-          duration: 8000 + Math.random() * 4000,
-          useNativeDriver: true,
-          easing: Easing.out(Easing.cubic),
-        }),
-      ]).start(() => {
-        // Restart animation
-        setTimeout(animateParticle, Math.random() * 3000);
-      });
-    };
-
-    // Start with random delay
-    setTimeout(animateParticle, Math.random() * 5000);
-  }, []);
-
-  return (
-    <Animated.View
-      style={[
-        styles.particle,
-        {
-          transform: [
-            { translateX: translateX },
-            { translateY: translateY },
-            { scale: scale },
-          ],
-          opacity: opacity,
-        },
-      ]}
-    />
-  );
-};
 
 export default function OnboardingScreen() {
   const [isLogin, setIsLogin] = useState(true);
@@ -82,8 +29,48 @@ export default function OnboardingScreen() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
   
   const { signIn, signUp } = useAuth();
+
+  const features = [
+    {
+      id: 'subjects',
+      icon: '📚',
+      title: 'Academic Subjects',
+      description: 'Test your knowledge in Math, Science, History, English and more core subjects with AI-generated questions.'
+    },
+    {
+      id: 'ai',
+      icon: '🤖',
+      title: 'AI-Powered Questions',
+      description: 'Get personalized, intelligent questions generated specifically for your learning level and progress.'
+    },
+    {
+      id: 'progress',
+      icon: '📊',
+      title: 'Track Your Progress',
+      description: 'Monitor your performance with detailed analytics, score history, and improvement tracking over time.'
+    },
+    {
+      id: 'sports',
+      icon: '⚽',
+      title: 'Sports & Athletics',
+      description: 'Challenge yourself with quizzes about various sports, athletes, records, and sporting events worldwide.'
+    },
+    {
+      id: 'general',
+      icon: '🌍',
+      title: 'General Knowledge',
+      description: 'Expand your horizons with diverse topics covering geography, culture, current affairs, and trivia.'
+    },
+    {
+      id: 'entertainment',
+      icon: '🎬',
+      title: 'Entertainment',
+      description: 'Test your knowledge of movies, music, TV shows, celebrities, and pop culture trends.'
+    },
+  ];
 
   // Animation refs
   const logoScale = useRef(new Animated.Value(0)).current;
@@ -202,15 +189,18 @@ export default function OnboardingScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <LinearGradient
-        colors={['#8B5CF6', '#A855F7', '#C084FC', '#E879F9']}
+        colors={['#FFFFFF', '#E6E6FA', '#D8BFD8', '#DDA0DD']}
         style={styles.gradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
       >
-        {/* Animated Particles */}
-        {Array.from({ length: 15 }).map((_, index) => (
-          <AnimatedParticle key={index} index={index} />
-        ))}
+        {/* Back Button */}
+        <View style={styles.backButtonContainer}>
+          <BackButton 
+            onPress={() => router.replace('/')} 
+            label="Back"
+          />
+        </View>
 
         {/* Confetti */}
         {showConfetti && (
@@ -219,7 +209,7 @@ export default function OnboardingScreen() {
             origin={{ x: width / 2, y: height / 2 }}
             explosionSpeed={350}
             fallSpeed={3000}
-            colors={['#8B5CF6', '#A855F7', '#C084FC', '#E879F9', '#FFFFFF']}
+            colors={['#9333EA', '#A855F7', '#C084FC', '#E9D5FF', '#FFFFFF']}
             autoStart={true}
             onAnimationEnd={() => setShowConfetti(false)}
           />
@@ -248,7 +238,7 @@ export default function OnboardingScreen() {
                 ]}
               >
                 <LinearGradient
-                  colors={['#FFFFFF', '#F8FAFC', '#FFFFFF']}
+                  colors={['#bd31e0ff', '#F8FAFC', '#FFFFFF']}
                   style={styles.iconGradient}
                 >
                   <Text style={styles.iconText}>Q</Text>
@@ -313,7 +303,7 @@ export default function OnboardingScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder="Email"
-                  placeholderTextColor="rgba(255, 255, 255, 0.6)"
+                  placeholderTextColor="rgba(124, 11, 172, 0.6)"
                   value={email}
                   onChangeText={setEmail}
                   keyboardType="email-address"
@@ -325,7 +315,7 @@ export default function OnboardingScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder="Password"
-                  placeholderTextColor="rgba(255, 255, 255, 0.6)"
+                  placeholderTextColor="rgba(124, 11, 172, 0.6)"
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
@@ -337,7 +327,7 @@ export default function OnboardingScreen() {
                   <TextInput
                     style={styles.input}
                     placeholder="Confirm Password"
-                    placeholderTextColor="rgba(255, 255, 255, 0.6)"
+                    placeholderTextColor="rgba(124, 11, 172, 0.6)"
                     value={confirmPassword}
                     onChangeText={setConfirmPassword}
                     secureTextEntry
@@ -372,24 +362,37 @@ export default function OnboardingScreen() {
               },
             ]}
           >
-            <View style={styles.feature}>
-              <View style={styles.featureIcon}>
-                <Text style={styles.featureIconText}>📚</Text>
-              </View>
-              <Text style={styles.featureText}>Multiple Subjects</Text>
-            </View>
-            <View style={styles.feature}>
-              <View style={styles.featureIcon}>
-                <Text style={styles.featureIconText}>🧠</Text>
-              </View>
-              <Text style={styles.featureText}>AI-Generated Questions</Text>
-            </View>
-            <View style={styles.feature}>
-              <View style={styles.featureIcon}>
-                <Text style={styles.featureIconText}>📊</Text>
-              </View>
-              <Text style={styles.featureText}>Track Progress</Text>
-            </View>
+            {features.map((feature, index) => (
+              <TouchableOpacity
+                key={feature.id}
+                style={[
+                  styles.feature,
+                  selectedFeature === feature.id && styles.featureSelected,
+                ]}
+                onPress={() => setSelectedFeature(selectedFeature === feature.id ? null : feature.id)}
+                activeOpacity={0.8}
+              >
+                <View style={[
+                  styles.featureIcon,
+                  selectedFeature === feature.id && styles.featureIconSelected,
+                ]}>
+                  <Text style={styles.featureIconText}>{feature.icon}</Text>
+                </View>
+                <View style={styles.featureContent}>
+                  <Text style={[
+                    styles.featureTitle,
+                    selectedFeature === feature.id && styles.featureTitleSelected,
+                  ]}>
+                    {feature.title}
+                  </Text>
+                  {selectedFeature === feature.id && (
+                    <Text style={styles.featureDescription}>
+                      {feature.description}
+                    </Text>
+                  )}
+                </View>
+              </TouchableOpacity>
+            ))}
           </Animated.View>
         </ScrollView>
       </LinearGradient>
@@ -405,17 +408,11 @@ const styles = StyleSheet.create({
     flex: 1,
     position: 'relative',
   },
-  particle: {
+  backButtonContainer: {
     position: 'absolute',
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    shadowColor: '#FFFFFF',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 3,
-    elevation: 5,
+    top: 50,
+    left: 20,
+    zIndex: 10,
   },
   scrollContent: {
     flexGrow: 1,
@@ -431,7 +428,7 @@ const styles = StyleSheet.create({
     marginBottom: Theme.spacing.lg,
   },
   glowContainer: {
-    shadowColor: '#FFFFFF',
+    shadowColor: '#6B46C1',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 1,
     shadowRadius: 20,
@@ -443,7 +440,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: 'rgba(255, 255, 255, 0.8)',
+    shadowColor: '#7C3AED',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.8,
     shadowRadius: 15,
@@ -454,15 +451,15 @@ const styles = StyleSheet.create({
   iconText: {
     fontSize: 48,
     fontWeight: 'bold',
-    color: Colors.light.primary,
-    textShadowColor: 'rgba(139, 92, 246, 0.3)',
+    color: '#a466eaff',
+    textShadowColor: 'rgba(102, 126, 234, 0.3)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 4,
   },
   title: {
     fontSize: Theme.fontSize.xxl + 8,
     fontWeight: 'bold',
-    color: '#FFFFFF',
+    color: '#4B0082',
     marginBottom: Theme.spacing.sm,
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: { width: 0, height: 2 },
@@ -470,7 +467,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: Theme.fontSize.md,
-    color: 'rgba(255, 255, 255, 0.9)',
+    color: '#5B21B6',
     textAlign: 'center',
     lineHeight: 24,
     textShadowColor: 'rgba(0, 0, 0, 0.2)',
@@ -478,18 +475,17 @@ const styles = StyleSheet.create({
     textShadowRadius: 2,
   },
   formContainer: {
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
     borderRadius: Theme.borderRadius.xl,
     padding: Theme.spacing.lg,
     marginBottom: Theme.spacing.xl,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
+    borderColor: 'rgba(255, 255, 255, 0.3)',
     shadowColor: 'rgba(0, 0, 0, 0.1)',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.3,
     shadowRadius: 20,
     elevation: 10,
-    // Glassmorphism backdrop filter effect
     backdropFilter: 'blur(20px)',
   },
   tabContainer: {
@@ -508,21 +504,24 @@ const styles = StyleSheet.create({
     borderRadius: Theme.borderRadius.sm,
   },
   activeTab: {
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    shadowColor: 'rgba(255, 255, 255, 0.3)',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.5,
-    shadowRadius: 4,
-    elevation: 3,
+    backgroundColor: 'rgba(195, 19, 218, 0.84)',
+    shadowColor: '#ffffffff',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 10,
+    elevation: 6,
   },
   tabText: {
     fontSize: Theme.fontSize.md,
     fontWeight: '500',
-    color: 'rgba(255, 255, 255, 0.7)',
+    color: 'rgba(18, 0, 0, 0.7)',
   },
   activeTabText: {
     color: '#FFFFFF',
     fontWeight: '600',
+    textShadowColor: 'rgba(255, 255, 255, 0.5)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 8,
   },
   form: {
     gap: Theme.spacing.md,
@@ -543,11 +542,11 @@ const styles = StyleSheet.create({
     marginTop: Theme.spacing.md,
     borderRadius: Theme.borderRadius.md,
     overflow: 'hidden',
-    shadowColor: 'rgba(255, 255, 255, 0.3)',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.8,
-    shadowRadius: 8,
-    elevation: 8,
+    shadowColor: '#FFFFFF',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.9,
+    shadowRadius: 15,
+    elevation: 12,
   },
   buttonDisabled: {
     opacity: 0.6,
@@ -557,36 +556,85 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonText: {
-    color: Colors.light.primary,
+    color: '#667eea',
     fontSize: Theme.fontSize.md,
     fontWeight: '600',
   },
   featuresContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
+    gap: Theme.spacing.sm,
     marginTop: Theme.spacing.lg,
   },
   feature: {
+    flexDirection: 'row',
     alignItems: 'center',
-    flex: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: Theme.borderRadius.md,
+    padding: Theme.spacing.md,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+    shadowColor: '#560a63e6',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.6,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  featureSelected: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    borderColor: 'rgba(255, 255, 255, 0.4)',
+    shadowColor: '#6B46C1',
+    shadowOpacity: 0.9,
+    shadowRadius: 15,
+    elevation: 10,
   },
   featureIcon: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
     backgroundColor: 'rgba(255, 255, 255, 0.15)',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: Theme.spacing.sm,
+    marginRight: Theme.spacing.md,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.2)',
   },
+  featureIconSelected: {
+    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    shadowColor: '#8B5CF6',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 10,
+    elevation: 8,
+  },
   featureIconText: {
-    fontSize: 28,
+    fontSize: 24,
+  },
+  featureContent: {
+    flex: 1,
+  },
+  featureTitle: {
+    fontSize: Theme.fontSize.sm,
+    color: '#4B0082',
+    fontWeight: '600',
+    textShadowColor: 'rgba(0, 0, 0, 0.2)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
+  },
+  featureTitleSelected: {
+    color: '#FFFFFF',
+    fontSize: Theme.fontSize.md,
+  },
+  featureDescription: {
+    fontSize: Theme.fontSize.xs,
+    color: '#5B21B6',
+    marginTop: Theme.spacing.xs,
+    lineHeight: 16,
+    textShadowColor: 'rgba(0, 0, 0, 0.2)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
   },
   featureText: {
     fontSize: Theme.fontSize.sm,
-    color: 'rgba(255, 255, 255, 0.9)',
+    color: '#4B0082',
     textAlign: 'center',
     fontWeight: '500',
     textShadowColor: 'rgba(0, 0, 0, 0.2)',
